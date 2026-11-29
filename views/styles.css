@@ -1,5 +1,5 @@
 /* ========================================
-   BuscaGeo - Estilos do frontend
+   GeoBuscas - Estilos do frontend
    ======================================== */
 
 :root {
@@ -530,6 +530,104 @@ body {
 .empty-subtitle {
   font-size: 13px;
   color: var(--cor-texto-claro);
+}
+
+/* ---------- Pastas escolhidas, atualizar e resultados ---------- */
+.btn-atualizar {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.btn-atualizar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pasta-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: var(--cor-empty-box);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.pasta-caminho {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-remover {
+  background: none;
+  border: none;
+  color: #999999;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-remover:hover {
+  color: #c62828;
+}
+
+.resultado-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.resultado-item:last-child {
+  border-bottom: none;
+}
+
+.resultado-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resultado-nome {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.resultado-caminho {
+  font-size: 12px;
+  color: var(--cor-texto-claro);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultado-meta {
+  font-size: 12px;
+  color: #999999;
+  margin-top: 2px;
+}
+
+.resultado-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-pequeno {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.resultados-aviso {
+  padding: 12px 20px;
+  font-size: 12px;
+  color: var(--cor-texto-claro);
+  background-color: var(--cor-fundo-cinza);
 }
 
 /* ---------- Responsividade ---------- */

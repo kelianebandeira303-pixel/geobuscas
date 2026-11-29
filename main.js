@@ -1,5 +1,6 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
+const catalogoController = require('./controllers/catalogoController');
 
 function createWindow () {
   const win = new BrowserWindow({
@@ -19,6 +20,7 @@ function createWindow () {
 }
 
 app.whenReady().then(() => {
+  catalogoController.registrar();
   createWindow();
 
   app.on('activate', () => {

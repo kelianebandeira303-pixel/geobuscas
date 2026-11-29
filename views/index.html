@@ -7,12 +7,12 @@
     content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
   />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BuscaGeo</title>
+  <title>GeoBuscas</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="app-header">
-    <div class="header-brand">BuscaGeo</div>
+    <div class="header-brand">GeoBuscas</div>
     <nav class="header-nav">
       <a href="#" id="link-inicio">Início</a>
     </nav>
@@ -22,9 +22,9 @@
     <!-- TELA INICIAL -->
     <section id="tela-inicial" class="tela ativa">
       <div class="inicial-container">
-        <h1 class="inicial-titulo">BuscaGeo</h1>
+        <h1 class="inicial-titulo">GeoBuscas</h1>
         <p class="inicial-descricao">
-          BuscaGeo é um programa que ajuda pessoas a encontrar arquivos e projetos de georreferenciamento que estão guardados no próprio computador.
+          GeoBuscas é um programa que ajuda pessoas a encontrar arquivos e projetos de georreferenciamento que estão guardados no próprio computador.
           Quem trabalha com georreferenciamento guarda shapefiles, KML, DWG, PDFs e planilhas em muitas pastas e HDs.
         </p>
         <div class="inicial-acoes">
@@ -44,8 +44,11 @@
             <p class="sidebar-texto">
               Escolha as pastas que o BuscaGeo pode catalogar. A busca fica limitada a esse escopo.
             </p>
-            <div class="empty-box">Nenhuma pasta adicionada.</div>
+            <div id="lista-pastas">
+              <div class="empty-box">Nenhuma pasta adicionada.</div>
+            </div>
             <button class="btn btn-outline btn-add-folder">+ Adicionar pasta</button>
+            <button id="btn-atualizar" class="btn btn-primary btn-atualizar">Atualizar catálogo</button>
           </div>
 
           <div class="privacy-box">
@@ -74,7 +77,7 @@
               </div>
               <div class="catalog-status">
                 <span class="status-dot"></span>
-                Catálogo ainda não atualizado
+                <span id="texto-status">Catálogo ainda não atualizado</span>
               </div>
             </div>
           </header>
@@ -100,32 +103,32 @@
             <div class="filter-group">
               <label for="filtro-extensao">EXTENSÃO</label>
               <select id="filtro-extensao">
-                <option>Todas as extensões</option>
-                <option>Shapefile (.shp)</option>
-                <option>KML (.kml)</option>
-                <option>DWG (.dwg)</option>
-                <option>PDF (.pdf)</option>
-                <option>Planilhas (.xlsx, .xls, .ods)</option>
-                <option>Texto (.txt, .csv, .xml, .rtf)</option>
-                <option>Documentos (.docx, .odt)</option>
+                <option value="todas">Todas as extensões</option>
+                <option value="shp">Shapefile (.shp)</option>
+                <option value="kml">KML (.kml)</option>
+                <option value="dwg">DWG (.dwg)</option>
+                <option value="pdf">PDF (.pdf)</option>
+                <option value="planilhas">Planilhas (.xlsx, .xls, .ods)</option>
+                <option value="texto">Texto (.txt, .csv, .xml, .rtf)</option>
+                <option value="documentos">Documentos (.docx, .odt)</option>
               </select>
             </div>
             <div class="filter-group">
               <label for="filtro-tipo">É ARQUIVO</label>
               <select id="filtro-tipo">
-                <option>Todos</option>
-                <option>Arquivos</option>
-                <option>Pastas</option>
+                <option value="todos">Todos</option>
+                <option value="arquivos">Arquivos</option>
+                <option value="pastas">Pastas</option>
               </select>
             </div>
             <div class="filter-group order-group">
               <label for="filtro-ordenar">ORDENAR</label>
               <select id="filtro-ordenar">
-                <option>Mais recentes</option>
-                <option>Nome (A–Z)</option>
-                <option>Nome (Z–A)</option>
-                <option>Maior tamanho</option>
-                <option>Menor tamanho</option>
+                <option value="recentes">Mais recentes</option>
+                <option value="nome-az">Nome (A–Z)</option>
+                <option value="nome-za">Nome (Z–A)</option>
+                <option value="maior">Maior tamanho</option>
+                <option value="menor">Menor tamanho</option>
               </select>
             </div>
           </div>
@@ -138,21 +141,21 @@
             <div class="stat-item">
               <span class="stat-circle circle-blue"></span>
               <div class="stat-info">
-                <strong>0</strong>
+                <strong id="stat-catalogo">0</strong>
                 <span>arquivos no catálogo</span>
               </div>
             </div>
             <div class="stat-item">
               <span class="stat-circle circle-green"></span>
               <div class="stat-info">
-                <strong>0</strong>
+                <strong id="stat-resultados">0</strong>
                 <span>resultados nesta busca</span>
               </div>
             </div>
             <div class="stat-item">
               <span class="stat-circle circle-yellow"></span>
               <div class="stat-info">
-                <strong>0</strong>
+                <strong id="stat-pastas">0</strong>
                 <span>pastas no escopo</span>
               </div>
             </div>
@@ -160,13 +163,15 @@
 
           <div class="results">
             <h3 class="results-titulo">Resultados</h3>
-            <div class="empty-results">
-              <svg class="results-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <p class="empty-title">Catálogo vazio</p>
-              <p class="empty-subtitle">Adicione pastas e clique em "Atualizar catálogo".</p>
+            <div id="area-resultados">
+              <div class="empty-results">
+                <svg class="results-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <p class="empty-title">Catálogo vazio</p>
+                <p class="empty-subtitle">Adicione pastas e clique em "Atualizar catálogo".</p>
+              </div>
             </div>
           </div>
         </div>
