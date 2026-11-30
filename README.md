@@ -54,6 +54,10 @@ A aplicação está sendo organizada segundo o padrão **MVC (Model, View e Cont
 
 O Electron mantém seus arquivos de processo fora dessas camadas: `main.js` será responsável pelo processo principal, e `preload.js` fará a comunicação controlada entre o processo principal e a interface.
 
+## Banco de dados
+
+Foi implementado o banco de dados do sistema. Antes, o aplicativo guardava as informações apenas na memória, e tudo se perdia quando era fechado. Agora as pastas escolhidas, os arquivos encontrados e o histórico de cada atualização do catálogo ficam salvos em um banco de dados, e as informações continuam disponíveis quando o sistema é aberto novamente.
+
 ## Estrutura atual do projeto
 
 ```text
