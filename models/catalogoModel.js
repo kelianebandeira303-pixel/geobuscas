@@ -1,10 +1,21 @@
 // MODEL - guarda as pastas escolhidas e os arquivos do catálogo.
-// Por enquanto, em MEMÓRIA 
+// As PASTAS e os ARQUIVOS do catálogo ficam salvos no banco SQLite (models/database.js).
+// A lista em memória é só uma cópia para a busca ficar rápida.
 
-let pastas = [];
-let arquivos = [];
-let proximoIdPasta = 1;
+const banco = require('./database');
+
+let catalogoEmMemoria = null; // null = ainda não leu do banco
 let ultimaAtualizacao = null;
+
+// Devolve os arquivos. Na primeira vez, lê do banco (é isso que traz
+// de volta o catálogo depois de fechar e abrir o app).
+function lista() {
+  if (catalogoEmMemoria === null) {
+    catalogoEmMemoria = banco.carregarCatalogo();
+    ultimaAtualizacao = banco.ultimaAtualizacao();
+  }
+  return catalogoEmMemoria;
+}
 
 // Grupos de extensões usados no filtro da tela
 const GRUPOS_EXTENSAO = {
@@ -20,50 +31,42 @@ const GRUPOS_EXTENSAO = {
 // Pastas
 
 function listarPastas() {
-  return pastas;
+  return banco.listarPastas();
 }
 
-// Devolve a pasta criada, ou null se ela já estava na lista
+// Devolve a pasta criada, ou null se ela já estava salva
 function adicionarPasta(caminho) {
-  for (let i = 0; i < pastas.length; i++) {
-    if (pastas[i].caminho === caminho) {
-      return null;
-    }
-  }
-  const pasta = { id: proximoIdPasta, caminho: caminho };
-  proximoIdPasta = proximoIdPasta + 1;
-  pastas.push(pasta);
-  return pasta;
+  return banco.adicionarPasta(caminho);
 }
 
-// Remove a pasta e também os arquivos que vieram dela
+// Remove a pasta do banco (os arquivos dela somem do banco junto,
+// por causa do ON DELETE CASCADE) e também da lista em memória
 function removerPasta(id) {
-  const pastasRestantes = [];
-  for (let i = 0; i < pastas.length; i++) {
-    if (pastas[i].id !== id) {
-      pastasRestantes.push(pastas[i]);
-    }
-  }
-  pastas = pastasRestantes;
+  banco.removerPasta(id);
 
+  const arquivos = lista();
   const arquivosRestantes = [];
   for (let i = 0; i < arquivos.length; i++) {
     if (arquivos[i].idPasta !== id) {
       arquivosRestantes.push(arquivos[i]);
     }
   }
-  arquivos = arquivosRestantes;
+  catalogoEmMemoria = arquivosRestantes;
 }
 
-//  Arquivos 
+//  Arquivos
 
 // Troca o catálogo inteiro pelo resultado da última varredura
+// e grava no banco (tabelas arquivo, varredura e varredura_pasta)
 function substituirArquivos(novosArquivos) {
-  arquivos = novosArquivos;
-  ultimaAtualizacao = new Date().toISOString();
+  const agora = new Date().toISOString();
+  banco.salvarCatalogo(novosArquivos, agora);
+  catalogoEmMemoria = novosArquivos;
+  ultimaAtualizacao = agora;
 }
 
 function existeCaminho(caminho) {
+  const arquivos = lista();
   for (let i = 0; i < arquivos.length; i++) {
     if (arquivos[i].caminho === caminho) {
       return true;
@@ -73,6 +76,7 @@ function existeCaminho(caminho) {
 }
 
 function resumo() {
+  const arquivos = lista();
   let totalArquivos = 0;
   for (let i = 0; i < arquivos.length; i++) {
     if (!arquivos[i].ehPasta) {
@@ -81,12 +85,12 @@ function resumo() {
   }
   return {
     totalArquivos: totalArquivos,
-    totalPastas: pastas.length,
+    totalPastas: banco.listarPastas().length,
     ultimaAtualizacao: ultimaAtualizacao
   };
 }
 
-// Busca 
+// Busca
 
 function compararRecentes(a, b) {
   return b.modificado - a.modificado;
@@ -133,6 +137,7 @@ function buscar(filtros) {
   const termo = (filtros.termo || '').trim().toLowerCase();
   const palavras = termo === '' ? [] : termo.split(/\s+/);
   const resultados = [];
+  const arquivos = lista();
 
   for (let i = 0; i < arquivos.length; i++) {
     const item = arquivos[i];

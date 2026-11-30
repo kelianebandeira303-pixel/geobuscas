@@ -1,6 +1,7 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const catalogoController = require('./controllers/catalogoController');
+const banco = require('./models/database');
 
 function createWindow () {
   const win = new BrowserWindow({
@@ -19,7 +20,8 @@ function createWindow () {
   win.setMenuBarVisibility(false);
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  await banco.iniciar(); // abre o banco (cria as tabelas na primeira vez)
   catalogoController.registrar();
   createWindow();
 
