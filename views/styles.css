@@ -543,6 +543,164 @@ body {
   cursor: wait;
 }
 
+/* ---------- Barra de carregamento da catalogação ---------- */
+.progresso {
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.progresso[hidden] {
+  display: none;
+}
+
+.progresso-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.progresso-titulo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-primaria);
+}
+
+.progresso-contagem {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-claro);
+}
+
+.progresso-barra {
+  height: 6px;
+  background-color: #e8ecec;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progresso-preenchimento {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background-color: var(--cor-primaria);
+  transition: width 0.25s ease-out, background-color 0.3s;
+}
+
+/* Enquanto o total do disco é desconhecido, a barra "anda" sozinha */
+.progresso-preenchimento.indeterminada {
+  width: 35% !important;
+  animation: progresso-indeterminado 1.4s ease-in-out infinite;
+}
+
+.progresso-preenchimento.concluida {
+  background-color: #2e7d32;
+}
+
+.progresso-preenchimento.erro {
+  background-color: #c62828;
+}
+
+@keyframes progresso-indeterminado {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.progresso-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.progresso-detalhe {
+  font-size: 11px;
+  color: var(--cor-texto-claro);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progresso-cancelar {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c62828;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.progresso-cancelar:hover {
+  text-decoration: underline;
+}
+
+.progresso-cancelar[hidden] {
+  display: none;
+}
+
+/* Pasta que está sendo lida agora */
+.pasta-item.pasta-lendo {
+  border-color: var(--cor-primaria);
+  background-color: #f0f8f7;
+}
+
+/* ---------- Barra de progresso no topo (visível em qualquer rolagem) ---------- */
+.main-progresso {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background-color: #f0f8f7;
+  border: 1px solid #d9e8e5;
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--cor-primaria);
+}
+
+.main-progresso.ativa {
+  display: flex;
+}
+
+.main-progresso-barra {
+  flex: 1;
+  height: 5px;
+  background-color: #d9e8e5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.main-progresso-barra div {
+  height: 100%;
+  width: 35%;
+  border-radius: 999px;
+  background-color: var(--cor-primaria);
+  animation: progresso-indeterminado 1.4s ease-in-out infinite;
+}
+
+/* Quando a porcentagem é conhecida, a barra enche na proporção e para de
+   "andar" sozinha (mesma regra da barra da lateral). */
+.main-progresso-barra div.determinado {
+  width: 0%;
+  animation: none;
+  transition: width 0.25s ease-out;
+}
+
+.main-progresso strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .pasta-item {
   display: flex;
   align-items: center;
@@ -628,6 +786,30 @@ body {
   font-size: 12px;
   color: var(--cor-texto-claro);
   background-color: var(--cor-fundo-cinza);
+}
+
+.resultados-carregar-mais {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background-color: var(--cor-fundo-cinza);
+  border-top: 1px solid var(--cor-borda);
+  font-size: 12px;
+  color: var(--cor-texto-claro);
+}
+
+.resultados-carregar-mais .btn {
+  padding: 8px 16px;
+  font-size: 12px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.resultados-carregar-mais .btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 /* ---------- Responsividade ---------- */

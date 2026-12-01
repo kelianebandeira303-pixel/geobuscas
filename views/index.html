@@ -49,6 +49,21 @@
             </div>
             <button class="btn btn-outline btn-add-folder">+ Adicionar pasta</button>
             <button id="btn-atualizar" class="btn btn-primary btn-atualizar">Atualizar catálogo</button>
+
+            <!-- Barra de carregamento da catalogação -->
+            <div id="progresso-catalogo" class="progresso" hidden>
+              <div class="progresso-topo">
+                <span id="progresso-titulo" class="progresso-titulo">Preparando varredura...</span>
+                <span id="progresso-contagem" class="progresso-contagem">0</span>
+              </div>
+              <div class="progresso-barra">
+                <div id="progresso-preenchimento" class="progresso-preenchimento indeterminada"></div>
+              </div>
+              <div class="progresso-rodape">
+                <span id="progresso-detalhe" class="progresso-detalhe">Lendo as pastas escolhidas</span>
+                <button id="btn-cancelar-atualizacao" class="progresso-cancelar" type="button">Cancelar</button>
+              </div>
+            </div>
           </div>
 
           <div class="privacy-box">
@@ -66,6 +81,13 @@
         </aside>
 
         <div class="main-area">
+          <!-- Aviso de catalogação em andamento (fica visível no topo da área) -->
+          <div id="main-progresso" class="main-progresso">
+            <strong>Catalogando...</strong>
+            <div class="main-progresso-barra"><div id="main-progresso-preenchimento"></div></div>
+            <span id="main-progresso-contagem">0 arquivos</span>
+          </div>
+
           <header class="main-header">
             <span class="section-label">LOCALIZAÇÃO DE ARQUIVOS</span>
             <div class="header-row">

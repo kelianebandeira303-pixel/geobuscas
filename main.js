@@ -1,7 +1,7 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const catalogoController = require('./controllers/catalogoController');
-const banco = require('./models/database');
+const indice = require('./services/indiceService');
 
 function createWindow () {
   const win = new BrowserWindow({
@@ -20,8 +20,8 @@ function createWindow () {
   win.setMenuBarVisibility(false);
 }
 
-app.whenReady().then(async () => {
-  await banco.iniciar(); // abre o banco (cria as tabelas na primeira vez)
+app.whenReady().then(() => {
+  indice.abrir(catalogoController.caminhoDoBanco());
   catalogoController.registrar();
   createWindow();
 
@@ -32,4 +32,9 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+app.on('will-quit', () => {
+  catalogoController.cancelarIndexacao();
+  indice.fechar();
 });
