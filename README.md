@@ -1,39 +1,63 @@
-# BuscaGeo
+# GeoBuscas
 
 ## Sobre o projeto
 
-O BuscaGeo é um sistema desenvolvido para facilitar a localização, organização e gerenciamento de arquivos relacionados a projetos rurais e georreferenciamento.
-
-A aplicação permite adicionar pastas e HDs, catalogar documentos e realizar pesquisas por nomes, caminhos, extensões e conteúdo dos arquivos, tornando mais simples a localização de informações.
+Um buscador de arquivos para quem trabalha com projetos rurais e georreferenciamento. Você escolhe as pastas e HDs, o GeoBuscas cataloga tudo e você encontra qualquer arquivo em segundos — sem precisar lembrar em qual pasta, computador ou HD ele ficou.
 
 O projeto é desenvolvido como trabalho acadêmico das disciplinas de **Banco de Dados** e **Programação Web II**.
 
-## Problema que o sistema busca resolver
+## Equipe
 
-A grande quantidade de documentos armazenados em diferentes pastas, computadores e dispositivos pode dificultar a localização de arquivos importantes.
+- **Thaísa Venâncio** — Desenvolvimento do backend e do banco de dados.
+- **Keliane Bandeira** — Desenvolvimento do backend e do banco de dados.
+- **Maria de Jesus Lima** — Desenvolvimento do backend e do banco de dados.
+- **Júlia Emile** — Desenvolvimento do front-end.
 
-O BuscaGeo busca solucionar esse problema oferecendo uma ferramenta que centraliza a catalogação e facilita a pesquisa de documentos, contribuindo para uma melhor organização das informações.
+## 1. O problema
 
-## Protótipos
+Quem trabalha com georreferenciamento e regularização rural lida com uma quantidade enorme de arquivos: shapefiles, KML, DWG, PDFs de matrículas e CAR, planilhas, documentos de cada fazenda e cada cliente.
 
-Os protótipos das telas foram desenvolvidos no Canva.
+Esses arquivos ficam espalhados em **muitas pastas, computadores e HDs externos**. Na prática, isso gera:
+
+- **Perda de tempo** procurando "aquele arquivo" pasta por pasta;
+- **Retrabalho**, quando o arquivo não é encontrado e precisa ser refeito ou pedido de novo;
+- **Dependência de memória**: só quem criou a pasta sabe onde as coisas estão;
+- **Busca do Windows lenta ou limitada**, principalmente em HD externo, e que não conhece os tipos de arquivo desse trabalho.
+
+## 2. A solução
+
+O **GeoBuscas** é sistema que **cataloga os arquivos das pastas escolhidas** e os deixa prontos para uma busca rápida.
+
+A ideia é simples:
+
+1. O usuário **escolhe as pastas e HDs** onde seus arquivos ficam;
+2. O sistema **varre essas pastas** e guarda o nome, o caminho, a extensão, o tamanho e a data de cada arquivo em um banco de dados local;
+3. O usuário **digita o que lembra** (nome da fazenda, parte do nome do arquivo...) e o resultado aparece na hora, com botões para **abrir o arquivo** ou **mostrar em qual pasta ele está**.
+
+## 3. O que o sistema faz hoje
+
+- **Adicionar e remover pastas e HDs** do escopo de busca. A escolha fica salva e continua lá quando o programa é reaberto.
+- **Atualizar o catálogo** lendo todas as pastas escolhidas, com **barra de carregamento em porcentagem**, contador de arquivos e pastas lidas e **botão de cancelar**.
+- **Pesquisar por nome e caminho** dos arquivos, com:
+  - várias palavras ao mesmo tempo (o resultado precisa ter todas);
+  - busca por começo de palavra (`faz` encontra `fazenda`);
+  - busca que **ignora acentos e maiúsculas** (`matricula` encontra `Matrícula`).
+- **Filtrar** por tipo de arquivo (Shapefile, KML, DWG, PDF, planilhas, textos, documentos) e por "arquivos" ou "pastas".
+- **Ordenar** por mais recentes, nome (A–Z / Z–A) ou tamanho (maior / menor).
+- **Abrir o arquivo** direto pelo sistema e **mostrar na pasta** onde ele está.
+- **Mostrar números** na tela: arquivos no catálogo, resultados da busca e pastas no escopo.
+- **Paginar resultados** (200 por vez, com botão "Carregar mais resultados").
+- **Guardar o histórico** de cada catalogação no banco de dados.
+
+## Telas
 
 ### Tela inicial
 
-![Tela inicial do BuscaGeo](img/tela%20inicial.png)
+![Tela inicial do BuscaGeo](img/tela1.png)
 
 ### Tela principal
 
-![Tela principal do BuscaGeo](img/tela%20principal.png)
-
-## Funcionalidades
-
-- Adicionar pastas e HDs ao escopo de catalogação.
-- Atualizar o catálogo de documentos com **barra de carregamento** (com contador de arquivos, pastas lidas e botão de cancelar).
-- Pesquisar arquivos por nome, caminho e extensão.
-- Pesquisar documentos pelo conteúdo.
-- Gerenciar referências e apelidos.
-- Visualizar informações e localização dos arquivos.
+![Tela principal do BuscaGeo](img/tela2.png)
 
 ## Tecnologias
 
@@ -148,29 +172,20 @@ Detalhes que evitam susto na tela:
 - **Cancelamento imediato**: o botão Cancelar é checado por item durante a
   varredura (não só entre lotes), então não é preciso esperar o lote terminar.
 
-### Medições
-
-Comparação com um catálogo de **300.000 arquivos** (20.000 pastas):
-
-| | Antes (lista em memória) | Depois (SQLite + FTS5) |
-| --- | --- | --- |
-| Tempo médio por busca | ~105 ms | ~37 ms |
-| Busca mais pesada (palavra comum) | ~98 ms | ~55 ms |
-
-A catalogação de 24.000 arquivos em 122 pastas levou **2,0 s** (SSD).
-
 ## Estrutura atual do projeto
 
 ```text
 geobuscas/
-├── assets/
+├── banco/
+│   └── BuscaGeo-schema.sql
 ├── controllers/
 │   └── catalogoController.js
 ├── img/
 │   ├── tela inicial.png
 │   └── tela principal.png
 ├── models/
-│   └── catalogoModel.js
+│   ├── catalogoModel.js
+│   └── database.js
 ├── services/
 │   ├── scannerService.js
 │   └── indiceService.js
@@ -185,14 +200,20 @@ geobuscas/
 ├── .gitignore
 └── README.md
 ```
+## 12. Melhorias futuras
 
-## Equipe
+### Prioridade: busca pelo conteúdo dos arquivos
 
-- **Thaísa Venâncio** — Desenvolvimento do backend e do banco de dados.
-- **Keliane Bandeira** — Desenvolvimento do backend e do banco de dados.
-- **Maria de Jesus Lima** — Desenvolvimento do backend e do banco de dados.
-- **Júlia Emile** — Desenvolvimento do front-end.
+Hoje é preciso lembrar o **nome** do arquivo ou da pasta. Na prática, muitas vezes só lembramos **o que está escrito dentro**: o número de uma matrícula, o nome do proprietário, um código do CAR, uma confrontação. A melhoria principal que queremos é **encontrar o arquivo pelas palavras que estão dentro dele**.
 
+Como pretendemos fazer:
+
+1. **Extrair o texto** de cada tipo de arquivo:
+   - `TXT`, `CSV`, `XML`, `RTF`: leitura direta;
+   - `DOCX`, `ODT`, `XLSX`, `ODS`: são pacotes ZIP com XML, dá para ler o texto de dentro;
+   - `PDF`: biblioteca de extração de texto.
+2. **Guardar o texto no banco**, em uma coluna.
+3. **Usar a mesma caixa de busca**: o usuário digita uma palavra e o sistema procura no nome, no caminho **e no conteúdo**.
 ## Instalação e execução
 
 ### Pré-requisitos
